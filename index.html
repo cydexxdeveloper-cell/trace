@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LivePin: send your live location as one link</title>
+<meta name="description" content="Open a link, allow location once, send it on WhatsApp. They watch you move on a live map. No app, no account, Android and iPhone.">
+<meta name="theme-color" content="#0a0a0a">
+<meta property="og:title" content="LivePin: your live location, as one link">
+<meta property="og:description" content="No app. No account. One link on WhatsApp and they watch you move on a map.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Cpath d='M16 7c-4.4 0-8 3.5-8 7.9C8 21 16 26 16 26s8-5 8-11.1C24 10.5 20.4 7 16 7z' fill='%23b11226'/%3E%3Ccircle cx='16' cy='15' r='2.6' fill='%230a0a0a'/%3E%3C/svg%3E">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="LivePin home">
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 4c-5.5 0-10 4.4-10 9.9C6 21.5 16 28 16 28s10-6.5 10-14.1C26 8.4 21.5 4 16 4z" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="16" cy="14" r="3.4" fill="#b11226"/></svg>
+    <span>LivePin</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#receiver">What they see</a>
+    <a href="#faq">Questions</a>
+  </nav>
+  <a class="btn btn-primary btn-sm" href="#start" data-create>Create a link</a>
+</header>
+
+<main id="site">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Your live location, as one link.</h1>
+      <p class="lead">Open it, allow location once, and send it on WhatsApp. They watch you move on a map. No app to install, no account, on Android and iPhone alike.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#start" data-create>Create a link</a>
+        <button class="btn btn-quiet" type="button" data-open-link>Open a link</button>
+      </div>
+      <form class="open-form" data-open-form hidden>
+        <label class="sr-only" for="open-code">Paste a LivePin link or code</label>
+        <input id="open-code" name="code" type="text" autocomplete="off" placeholder="Paste the link they sent you">
+        <button class="btn btn-primary" type="submit">Open</button>
+      </form>
+      <p class="fineprint">Nothing to install. The phone asks for location once, then keeps sending it while the page is open.</p>
+    </div>
+
+    <div class="hero-card" data-ui aria-label="Example of a ready share card">
+      <div class="card-head">
+        <span class="dot dot-live" aria-hidden="true"></span>
+        <span class="card-title">Link ready</span>
+        <span class="card-meta" data-hero-code>–</span>
+      </div>
+      <div class="hero-map" id="hero-map" aria-hidden="true"></div>
+      <div class="card-body">
+        <div class="qr" data-hero-qr aria-hidden="true"></div>
+        <div class="card-info">
+          <p class="card-label">Anyone with this link can follow you</p>
+          <p class="card-link" data-hero-link>–</p>
+          <div class="card-actions">
+            <button class="btn btn-primary btn-sm" type="button" data-hero-wa>Share on WhatsApp</button>
+            <button class="btn btn-quiet btn-sm" type="button" data-hero-copy>Copy</button>
+          </div>
+        </div>
+      </div>
+      <p class="card-foot">Map shows your network's approximate area until you allow location.</p>
+    </div>
+  </section>
+
+  <section class="strip" id="how" aria-labelledby="how-title">
+    <div class="field field-1">
+      <h2 id="how-title" class="field-title">How it works</h2>
+      <div class="field-art" data-ui>
+        <p class="url-line">livepin.link/?w=<span data-field-code>7QK2M9</span></p>
+        <p class="url-sub">One link, no sign-up</p>
+      </div>
+      <p class="clause">First, open the link.</p>
+      <p class="clause-sub">It runs in the browser already on the phone. Nothing to download.</p>
+    </div>
+
+    <div class="field field-2">
+      <div class="field-art" data-ui>
+        <div class="perm">
+          <p class="perm-app">“LivePin” would like to use your location</p>
+          <div class="perm-row"><span>Allow once</span><span class="perm-on">Allow</span></div>
+          <div class="perm-row perm-last"><span>While using the app</span><span class="perm-on">Allow</span></div>
+        </div>
+      </div>
+      <p class="clause">Then allow location, once.</p>
+      <p class="clause-sub">The system prompt appears. After that the page sends a fresh fix every few seconds.</p>
+    </div>
+
+    <div class="field field-3">
+      <div class="field-art" data-ui>
+        <div class="chat">
+          <p class="chat-name">You</p>
+          <div class="bubble">
+            <span class="bubble-link">livepin.link/?w=<span data-field-code>7QK2M9</span></span>
+            <span class="bubble-map"><span class="dot dot-live" aria-hidden="true"></span>Live map · updates every few seconds</span>
+          </div>
+          <p class="chat-time">Delivered</p>
+        </div>
+      </div>
+      <p class="clause">Then send it on WhatsApp.</p>
+      <p class="clause-sub">One person or a group chat. It is just a link, so it opens in any browser.</p>
+    </div>
+
+    <div class="field field-4">
+      <div class="field-art" data-ui>
+        <div class="mini-watch">
+          <p class="mini-name"><span class="dot dot-live" aria-hidden="true"></span>Alex is moving</p>
+          <div class="mini-rows">
+            <span>1.2 km away</span><span>± 8 m</span><span>3 s ago</span>
+          </div>
+        </div>
+      </div>
+      <p class="clause">And they watch you move.</p>
+      <p class="clause-sub">Live map, distance from them, and a PDF of the position they can keep.</p>
+    </div>
+  </section>
+
+  <section class="receiver" id="receiver" aria-labelledby="receiver-title">
+    <div class="notes notes-left" aria-hidden="false">
+      <h2 id="receiver-title" class="receiver-title">What they see</h2>
+      <div class="note" style="--top: 6px">
+        <p class="note-name">Live, not a screenshot</p>
+        <p class="note-text">The dot moves as you move. A thin trail shows the last hour of the route.</p>
+      </div>
+      <div class="note" style="--top: 210px">
+        <p class="note-name">How far, how fresh</p>
+        <p class="note-text">Distance from their own phone and the age of your last fix, in seconds.</p>
+      </div>
+      <div class="note" style="--top: 392px">
+        <p class="note-name">Accuracy, stated</p>
+        <p class="note-text">The radius of your GPS fix, so nobody reads a pin as exact when it is not.</p>
+      </div>
+    </div>
+
+    <div class="panel-wrap">
+      <div class="watch-panel" data-ui>
+        <div class="panel-head">
+          <span class="avatar" aria-hidden="true">A</span>
+          <div>
+            <p class="panel-name">Alex</p>
+            <p class="panel-status"><span class="dot dot-live" aria-hidden="true"></span>Sharing now</p>
+          </div>
+        </div>
+        <div class="panel-map" id="panel-map" aria-hidden="true"></div>
+        <dl class="panel-stats">
+          <div><dt>Distance</dt><dd>1.2 km</dd></div>
+          <div><dt>Accuracy</dt><dd>± 8 m</dd></div>
+          <div><dt>Updated</dt><dd>3 s ago</dd></div>
+        </dl>
+        <div class="panel-actions">
+          <span class="btn btn-primary btn-sm">Open in Maps</span>
+          <span class="btn btn-quiet btn-sm">Save as PDF</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes notes-right">
+      <div class="note" style="--top: 40px">
+        <p class="note-name">Opens in a browser</p>
+        <p class="note-text">No store, no install, no “open in app” wall. The link is the whole product.</p>
+      </div>
+      <div class="note" style="--top: 236px">
+        <p class="note-name">Send it on, or save it</p>
+        <p class="note-text">They can pass the same link to someone else, or export the position as a PDF.</p>
+      </div>
+      <div class="note" style="--top: 430px">
+        <p class="note-name">Ends when you close it</p>
+        <p class="note-text">Stop sharing and the map holds the last fix for twelve hours, then it is gone.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="world" aria-labelledby="world-title">
+    <div class="world-head">
+      <h2 id="world-title">Built for the walk home.</h2>
+      <p class="world-lead">The last bus, a long drive, a first meeting in a city you do not know. The places where “where are you?” is the whole conversation.</p>
+    </div>
+    <div class="world-frame">
+      <img class="world-img is-on" src="assets/dfc-3503-a-wet-city-street-at.jpg" width="1920" height="1280" alt="A wet city street at night, shop signs reflected in the puddles" data-crossfade>
+      <img class="world-img" src="assets/dscf1036-empty-city-street-at-night-with.jpg" width="1920" height="1280" alt="An empty street at night with streaks of headlights and streetlights" data-crossfade loading="lazy" decoding="async">
+      <img class="world-img" src="assets/lonesome-walker.jpg" width="1024" height="684" alt="A lone figure walking a dark street under a streetlight" data-crossfade loading="lazy" decoding="async">
+      <div class="world-caption">
+        <p data-world-caption>Berlin, 23:40. One link, and the person waiting knows the bus was late.</p>
+        <p class="world-count"><span data-world-index>1</span> / 3</p>
+      </div>
+    </div>
+    <figure class="world-video">
+      <video src="assets/traffic-night.webm" poster="assets/traffic-night-poster.jpg" muted loop playsinline preload="metadata" aria-label="Night traffic moving along a city avenue"></video>
+      <figcaption>An avenue at night, from the pavement. The link in the chat is the only thing anyone has to read.</figcaption>
+    </figure>
+
+    <div class="world-pair">
+      <figure class="world-fig">
+        <img src="assets/driving.jpg" width="1024" height="768" alt="Headlights and dashboard lights seen from the driver's seat at night" loading="lazy" decoding="async">
+        <figcaption>On the road, hands busy. The link does the answering.</figcaption>
+      </figure>
+      <div class="world-text">
+        <p class="world-statement">You do not need to describe where you are. Send the map and keep walking.</p>
+        <p class="world-body">It works the same for a parent waiting at a school gate, a rider finding a gate number, a friend landing at an airport at midnight. One link in the chat, and the guesswork is gone.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-title">
+    <div class="faq-head">
+      <h2 id="faq-title">Straight answers</h2>
+      <p class="faq-lead">What it can and cannot do, before you send a link to someone.</p>
+    </div>
+    <div class="faq-list">
+      <details name="faq" open>
+        <summary><span>Does the other person need an app?</span><span class="plus" aria-hidden="true"></span></summary>
+        <p>No. They tap the link and it opens in whatever browser the phone already has: Chrome, Safari, anything. There is no store listing, no sign-up and no “download our app” screen.</p>
+      </details>
+      <details name="faq">
+        <summary><span>Can it get their location without them knowing?</span><span class="plus" aria-hidden="true"></span></summary>
+        <p>No, and no website can. The phone always shows a permission prompt the first time, and the person has to tap Allow. What this removes is everything after that: the app, the account, the friend request, the install. One tap on one prompt, then the link works.</p>
+      </details>
+      <details name="faq">
+        <summary><span>Does it keep working if the phone is locked?</span><span class="plus" aria-hidden="true"></span></summary>
+        <p>Partly. iOS pauses a browser tab when the screen locks, so the position stops until the tab is open again. Android is usually more generous but still depends on the browser. While the page is open, sharing is steady. It is built for a journey with the phone in hand, not for a week of silent tracking.</p>
+      </details>
+      <details name="faq">
+        <summary><span>How long does a link live?</span><span class="plus" aria-hidden="true"></span></summary>
+        <p>The link itself never expires. The positions behind it do: the last fix stays readable for twelve hours after the sender stops. After that the page shows “no signal yet” until someone shares again.</p>
+      </details>
+      <details name="faq">
+        <summary><span>Who can see where I am?</span><span class="plus" aria-hidden="true"></span></summary>
+        <p>Anyone who has the link. The code is random and long, so it is not guessable, but it is not a password either: forward it and the next person can watch too. Treat it like a location, not like a secret. There is no account and no history kept on a server after the twelve hours.</p>
+      </details>
+      <details name="faq">
+        <summary><span>What is the PDF for?</span><span class="plus" aria-hidden="true"></span></summary>
+        <p>Sometimes a link is not enough. A printout for a driver, a note for someone who will lose the chat, a record of where a delivery was handed over. The PDF carries the map, the coordinates, the accuracy, the time and a QR code back to the live link.</p>
+      </details>
+      <details name="faq">
+        <summary><span>Battery and data?</span><span class="plus" aria-hidden="true"></span></summary>
+        <p>One small update every few seconds: a few kilobytes a minute, less than a voice note. GPS is the cost, not the network. Expect it to draw like any map app while it is open.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<!-- SHARE VIEW -->
+<main id="share" class="app" hidden>
+  <div class="app-bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M16 4c-5.5 0-10 4.4-10 9.9C6 21.5 16 28 16 28s10-6.5 10-14.1C26 8.4 21.5 4 16 4z" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="16" cy="14" r="3.4" fill="#b11226"/></svg>
+      <span>LivePin</span>
+    </a>
+    <p class="app-code">Link <strong data-code>–</strong></p>
+  </div>
+
+  <div class="app-grid">
+    <section class="app-side" aria-labelledby="share-title">
+      <h1 id="share-title">You are live.</h1>
+      <p class="app-lead" data-share-lead>Keep this page open. Send the link below to whoever should follow you.</p>
+
+      <div class="status-card">
+        <p class="status-line"><span class="dot" data-share-dot aria-hidden="true"></span><span data-share-status>Waiting for location…</span></p>
+        <p class="status-sub" data-share-sub>Allow location when your phone asks. It takes a second.</p>
+      </div>
+
+      <label class="field-label" for="sender-name">Your name, as they will see it</label>
+      <input id="sender-name" class="text-input" type="text" maxlength="24" placeholder="Alex" autocomplete="name">
+
+      <div class="share-block">
+        <p class="field-label">Your link</p>
+        <div class="link-row">
+          <input class="text-input link-input" data-share-link type="text" readonly aria-label="Your share link">
+          <button class="btn btn-quiet btn-sm" type="button" data-share-copy>Copy</button>
+        </div>
+        <div class="share-actions">
+          <a class="btn btn-primary" data-share-wa href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+          <button class="btn btn-quiet" type="button" data-share-pdf>Save as PDF</button>
+        </div>
+        <p class="fineprint">Anyone with this link can see your position until you close this page, plus twelve hours.</p>
+      </div>
+
+      <div class="share-foot">
+        <button class="btn btn-ghost btn-sm" type="button" data-share-stop>Stop sharing</button>
+        <a class="btn btn-ghost btn-sm" data-share-open href="#">Open the viewer</a>
+      </div>
+    </section>
+
+    <section class="app-main" aria-label="Your position">
+      <div class="map-shell">
+        <div id="share-map" class="map"></div>
+        <div class="map-credit">© OpenStreetMap · © CARTO</div>
+        <div class="map-chip" data-share-coords>Locating…</div>
+      </div>
+      <div class="qr-card">
+        <div class="qr qr-lg" data-share-qr aria-hidden="true"></div>
+        <p class="qr-text">Point a camera at this to open the live map on another phone.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- WATCH VIEW -->
+<main id="watch" class="app" hidden>
+  <div class="app-bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M16 4c-5.5 0-10 4.4-10 9.9C6 21.5 16 28 16 28s10-6.5 10-14.1C26 8.4 21.5 4 16 4z" fill="none" stroke="#efefef" stroke-width="2"/><circle cx="16" cy="14" r="3.4" fill="#b11226"/></svg>
+      <span>LivePin</span>
+    </a>
+    <a class="btn btn-primary btn-sm" href="#start" data-create>Create your own</a>
+  </div>
+
+  <div class="watch-top">
+    <div>
+      <h1 data-watch-title>Live location</h1>
+      <p class="watch-sub"><span class="dot" data-watch-dot aria-hidden="true"></span><span data-watch-status>Connecting…</span></p>
+    </div>
+    <div class="watch-actions">
+      <button class="btn btn-quiet btn-sm" type="button" data-watch-follow aria-pressed="true">Follow</button>
+      <button class="btn btn-quiet btn-sm" type="button" data-watch-pdf>Save as PDF</button>
+      <a class="btn btn-primary btn-sm" data-watch-maps href="#" target="_blank" rel="noopener">Open in Maps</a>
+    </div>
+  </div>
+
+  <div class="watch-grid">
+    <div class="map-shell watch-map-shell">
+      <div id="watch-map" class="map"></div>
+      <div class="map-credit">© OpenStreetMap · © CARTO</div>
+      <div class="map-chip" data-watch-coords>Waiting for the first fix…</div>
+    </div>
+
+    <aside class="watch-side">
+      <div class="stat-block">
+        <p class="stat-label">Last fix</p>
+        <p class="stat-value" data-watch-age>–</p>
+        <p class="stat-note" data-watch-time>No position yet</p>
+      </div>
+      <div class="stat-block">
+        <p class="stat-label">Accuracy</p>
+        <p class="stat-value" data-watch-acc>–</p>
+        <p class="stat-note">The radius of the phone's fix</p>
+      </div>
+      <div class="stat-block">
+        <p class="stat-label">Distance from you</p>
+        <p class="stat-value" data-watch-dist>–</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-watch-me>Use my location</button>
+      </div>
+      <div class="stat-block">
+        <p class="stat-label">Route</p>
+        <p class="stat-value" data-watch-trail>–</p>
+        <p class="stat-note">Since you opened this page</p>
+      </div>
+      <p class="watch-note" data-watch-empty>This page updates by itself. Leave it open and it will pick up the first position.</p>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer" id="footer">
+  <p>LivePin, a live location link</p>
+  <nav aria-label="Footer">
+    <a href="#how">How it works</a>
+    <a href="#faq">Questions</a>
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map data</a>
+  </nav>
+  <p class="footer-right">2026 · no accounts, no history</p>
+</footer>
+<p class="credits">Pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=189479833">wet city street at night</a> by PattayaPatrol, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=195229015">empty street with headlight streaks</a> by PattayaPatrol, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://www.flickr.com/photos/71719899@N06/12156653813">Lonesome walker</a> by Seniju, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://www.flickr.com/photos/76758469@N00/6923423503">Driving</a> by Yuya Tamai, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. All via Wikimedia Commons and Flickr. Maps © OpenStreetMap contributors, © CARTO.</p>
+
+<div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
