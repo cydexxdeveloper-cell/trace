@@ -563,7 +563,13 @@
 
     function onPosition(p) {
       if (state.stopped) return;
-      const pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy };
+      const pos = {
+        lat: p.coords.latitude,
+        lng: p.coords.longitude,
+        acc: p.coords.accuracy,
+        ts: Date.now(),
+        name: (($('#sender-name') && $('#sender-name').value.trim()) || '').slice(0, 24)
+      };
       state.last = pos;
       draw(pos);
       setStatus('live', 'Sharing your location', 'The page is open, so it keeps sending. Leave it in a tab.');
@@ -785,6 +791,8 @@
   async function exportPdf(fix, code, name) {
     const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
     if (!jsPDFCtor) { toast('The PDF library did not load'); return; }
+    if (!fix || typeof fix.lat !== 'number' || typeof fix.lng !== 'number') { toast('No position yet'); return; }
+    if (!Number.isFinite(fix.ts)) fix = { ...fix, ts: Date.now() };
     toast('Building the PDF…');
 
     const doc = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
