@@ -9,9 +9,11 @@
   const NTFY = 'https://ntfy.sh';
   const TOPIC_PREFIX = 'livepin-';
   const CACHE_WINDOW = '12h';          // ntfy keeps messages ~12h; we match that claim
-  const HEARTBEAT_MS = 20000;          // a fix every 20s even when standing still
-  const MIN_SEND_MS = 5000;            // at most one send per 5s
-  const MOVE_M = 12;                   // or sooner, if you moved this far
+  // ntfy.sh allows 250 messages per visitor per day, so the cadence is tuned to
+  // stay inside it for a normal journey: ~8s while moving, 30s while still.
+  const HEARTBEAT_MS = 30000;          // a fix every 30s even when standing still
+  const MIN_SEND_MS = 8000;            // at most one send per 8s
+  const MOVE_M = 15;                   // or sooner, if you moved this far
   const TRAIL_MAX = 80;
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -156,6 +158,15 @@
     });
     if (!res.ok) throw new Error(`ntfy ${res.status}`);
     return res;
+  }
+
+  // When the daily budget runs out, publish() fails; we back off rather than
+  // hammering the endpoint, and say so in the status line.
+  let failures = 0;
+  function publishWithBackoff(code, payload) {
+    if (failures > 3) return Promise.resolve(false);
+    return publish(code, payload).then(() => { failures = 0; return true; })
+      .catch(() => { failures++; return false; });
   }
 
   function subscribe(code, onFix, onState) {
@@ -558,7 +569,7 @@
         n: (($('#sender-name') && $('#sender-name').value.trim()) || '').slice(0, 24)
       };
       state.lastSent = now;
-      publish(code, payload).catch(() => { /* retried on the next fix */ });
+      publishWithBackoff(code, payload).then(ok => { if (!ok) setStatus('warn', 'Sharing, with a slow link', 'The position is being retried. Keep the page open.'); });
     }
 
     function onPosition(p) {
