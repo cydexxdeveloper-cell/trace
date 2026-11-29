@@ -335,6 +335,18 @@
     doc.setFontSize(8);
     doc.text(c.eyebrow, pad, 44); // taste-skill-ignore: printed below a masthead, not above a headline
 
+    const who = ($('[data-label]').value || '').trim();
+    if (who) {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(130, 130, 130);
+      doc.text('TO', pad, 36);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(17, 17, 17);
+      doc.text(who.slice(0, 40), pad + 8, 36);
+    }
+
     doc.setTextColor(17, 17, 17);
     doc.setFontSize(21);
     doc.text(c.heading, pad, 55);
@@ -383,7 +395,7 @@
     doc.setFontSize(7);
     doc.text('Opens in the browser. Nothing to install.', pad + 9, boxY + 34);
 
-    const qr = qrCanvas(link, 320);
+    const qr = qrCanvas(link, 240);
     if (qr) {
       doc.setFillColor(255, 255, 255);
       doc.rect(W - pad - 38, boxY + 6, 32, 32, 'F');
