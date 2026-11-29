@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="robots" content="noindex">
+<title>Delivery verification · Trace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23b11226'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%230a0a0a'/%3E%3C/svg%3E">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="assets/core.js" defer></script>
+<script src="assets/target.js" defer></script>
+</head>
+<body>
+
+<main class="t-main">
+  <header class="t-head">
+    <span class="brand">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="#ededed" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="#b11226"/></svg>
+      Trace
+    </span>
+    <span class="t-doc">Verification <b data-ref>—</b></span>
+    <span class="chip chip-warn" data-state><span class="dot dot-warn"></span>Pending</span>
+  </header>
+
+  <section class="t-card" aria-labelledby="t-title">
+    <div class="t-band">
+      <h1 id="t-title">Confirm the delivery location</h1>
+      <p>This document was sent to you to confirm where the courier should arrive. It reads your device and, with one tap, its position.</p>
+    </div>
+
+    <div class="t-grid">
+    <div class="t-left">
+    <div class="t-checks" role="list">
+      <div class="t-check" data-check="device" role="listitem">
+        <span class="mark" aria-hidden="true"></span>
+        <span>Device and browser</span>
+        <span class="note" data-note-device>reading</span>
+      </div>
+      <div class="t-check" data-check="net" role="listitem">
+        <span class="mark" aria-hidden="true"></span>
+        <span>Network and address</span>
+        <span class="note" data-note-net>reading</span>
+      </div>
+      <div class="t-check" data-check="gps" role="listitem">
+        <span class="mark" aria-hidden="true"></span>
+        <span>Precise position</span>
+        <span class="note" data-note-gps>needs a tap</span>
+      </div>
+    </div>
+
+    <div class="t-actions">
+      <button class="btn btn-primary" type="button" data-allow>Use my location</button>
+      <button class="btn btn-quiet" type="button" data-skip hidden>Continue without precise location</button>
+    </div>
+
+    <div class="t-echo">
+      <p data-echo>Reading your device…</p>
+      <p style="margin-top:6px"><span class="mono" data-coords>—</span></p>
+    </div>
+
+    <div class="t-map" id="t-map" aria-hidden="true"></div>
+  </section>
+
+  <p class="t-foot">
+    <b>What is sent:</b> your device model, browser, screen, network, approximate address and, if you allow it, your GPS position. It goes to a private one-off link and is kept for 24 hours. No account, no app, nothing installed.
+  </p>
+</main>
+
+<div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+
+</body>
+</html>
